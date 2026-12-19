@@ -1,0 +1,64 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: Sonatry.NoteTaker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: Sonatry.NoteTaker
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ToxaKZ/Sonatry.Net
+          path: Sonatry.Net
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ToxaKZ/Sonatry.Plugins
+          path: Sonatry.Plugins
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ToxaKZ/Sonatry.Core
+          path: Sonatry.Core
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ToxaKZ/Sonatry.Data
+          path: Sonatry.Data
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: Sonatry.NoteTaker/global.json
+      - run: dotnet restore Sonatry.NoteTaker.slnx --locked-mode
+      - run: dotnet build Sonatry.NoteTaker.slnx -c Release --no-restore
+      - name: Build the native audio engine
+        working-directory: Sonatry.Core
+        run: cargo build --release --locked -p sonatry-core-ffi
+      - name: Build native storage
+        working-directory: Sonatry.Data
+        run: cargo build --release --locked
+      - name: Verify the public speech sample and Whisper model
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav -o jfk.wav
+          curl -fsSL --retry 3 https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin -o ggml-base.bin
+          echo '59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e  jfk.wav' | shasum -a 256 -c -
+          echo '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  ggml-base.bin' | shasum -a 256 -c -
+      - name: Test with local speech recognition
+        env:
+          SONATRY_CORE_LIBRARY: ${{ github.workspace }}/Sonatry.Core/target/release/libsonatry_core.dylib
+          SONATRY_DATA_LIBRARY: ${{ github.workspace }}/Sonatry.Data/target/release/libsonatry_data.dylib
+          SONATRY_TEST_MODEL: ${{ runner.temp }}/ggml-base.bin
+          SONATRY_TEST_WAV: ${{ runner.temp }}/jfk.wav
+          SONATRY_TEST_E2E_DIRECTORY: ${{ runner.temp }}/audio
+          SONATRY_TEST_STATE_DIRECTORY: ${{ runner.temp }}/state
+        run: dotnet test Sonatry.NoteTaker.slnx -c Release --no-build --no-restore

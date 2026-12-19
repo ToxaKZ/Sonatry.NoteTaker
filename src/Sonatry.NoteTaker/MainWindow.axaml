@@ -1,0 +1,178 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sonatry.NoteTaker.ViewModels"
+        x:Class="Sonatry.NoteTaker.MainWindow" x:DataType="vm:MainWindowViewModel"
+        Title="Sonatry NoteTaker" Width="1280" Height="840" MinWidth="1000" MinHeight="640"
+        Background="{DynamicResource ContentBrush}">
+  <Window.Styles>
+    <Style Selector="Button.quiet"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="12,8" /></Style>
+    <Style Selector="Button.quiet:pointerover"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Style>
+    <Style Selector="Button.sidebar"><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Left" /><Setter Property="MinHeight" Value="40" /></Style>
+    <Style Selector="ToggleButton.quiet"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="12,8" /></Style>
+    <Style Selector="ListBox.meetings"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="ListBox.meetings ListBoxItem"><Setter Property="Padding" Value="12,10" /><Setter Property="Margin" Value="0,2" /><Setter Property="CornerRadius" Value="7" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+    <Style Selector="ListBox.meetings ListBoxItem:selected"><Setter Property="Background" Value="{DynamicResource SelectedBrush}" /></Style>
+    <Style Selector="ListBox.meetings ListBoxItem:pointerover"><Setter Property="Background" Value="{DynamicResource HoverBrush}" /></Style>
+    <Style Selector="ListBox.transcript"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="ListBox.transcript ListBoxItem"><Setter Property="Padding" Value="16,12" /><Setter Property="Margin" Value="0,2" /><Setter Property="CornerRadius" Value="8" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+    <Style Selector="ListBox.transcript ListBoxItem:selected"><Setter Property="Background" Value="{DynamicResource SelectedBrush}" /></Style>
+    <Style Selector="TabItem"><Setter Property="FontSize" Value="14" /><Setter Property="Padding" Value="16,12" /></Style>
+  </Window.Styles>
+  <Grid ColumnDefinitions="264,*">
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+      <Grid Margin="16,24,16,14" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="10,0,0,16">
+          <Border Width="30" Height="30" Background="{DynamicResource AccentBrush}" CornerRadius="9">
+            <Path Data="M7,15 L7,11 M12,20 L12,6 M17,17 L17,9 M22,14 L22,12" Stroke="{DynamicResource AccentForegroundBrush}" StrokeThickness="2" StrokeLineCap="Round" />
+          </Border>
+          <TextBlock Text="Sonatry" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Row="1" Content="Новая встреча" Classes="primary" HorizontalAlignment="Stretch" MinHeight="42" Click="RecordClick" IsEnabled="{Binding IsReady}" AutomationProperties.AutomationId="new-meeting" />
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
+          <Button Content="Импорт" Classes="quiet" HorizontalAlignment="Stretch" Click="ImportClick" IsEnabled="{Binding IsReady}" ToolTip.Tip="Открыть аудиофайл WAV (⌘O)" AutomationProperties.AutomationId="import-audio" />
+          <Button Grid.Column="1" Content="Поиск" Classes="quiet" HorizontalAlignment="Stretch" Click="SearchClick" IsEnabled="{Binding IsReady}" ToolTip.Tip="Поиск по тексту встреч (⌘K)" AutomationProperties.AutomationId="open-search" />
+        </Grid>
+        <TextBlock Grid.Row="3" Text="Ваши встречи" Classes="muted" FontSize="12" Margin="12,16,0,0" />
+        <Grid Grid.Row="4">
+          <ListBox x:Name="MeetingList" Classes="meetings" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}" AutomationProperties.AutomationId="meeting-list">
+            <!-- shortcut: keep the bounded history nonvirtualized until Avalonia fixes recycled data contexts on prepend. -->
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SessionItemViewModel">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" FontWeight="Medium" FontSize="14" />
+                  <TextBlock Text="{Binding Subtitle}" FontSize="11" Classes="muted" AutomationProperties.AutomationId="meeting-subtitle" />
+                  <TextBlock Text="{Binding State}" FontSize="11" Classes="muted" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="Здесь появятся ваши записи" Classes="muted" IsVisible="{Binding !HasSessions}" Margin="12,16" TextWrapping="Wrap" FontSize="13" />
+        </Grid>
+        <StackPanel Grid.Row="5" Spacing="8">
+          <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4" />
+          <Button Content="Настройки" Classes="quiet sidebar" Click="SettingsClick" IsEnabled="{Binding IsReady}" AutomationProperties.AutomationId="open-settings" />
+          <TextBlock Text="{Binding Status}" Classes="muted" FontSize="11" Margin="12,0" TextWrapping="Wrap" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" Margin="12,4" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border IsVisible="{Binding HasError}" Background="{DynamicResource ErrorBackgroundBrush}" Padding="14,10" CornerRadius="7" Margin="32,16,28,0">
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" AutomationProperties.AutomationId="action-error" />
+      </Border>
+      <Grid x:Name="WelcomeView" Grid.Row="1" IsVisible="{Binding !HasSession}" Margin="48" AutomationProperties.AutomationId="welcome-view">
+        <StackPanel MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+          <Border Width="64" Height="64" Background="{DynamicResource SelectedBrush}" CornerRadius="20" HorizontalAlignment="Left" Margin="0,0,0,8">
+            <Path Data="M22,17 L41,17 L41,47 L22,47 Z M27,25 L36,25 M27,31 L36,31 M27,37 L33,37" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" />
+          </Border>
+          <TextBlock Text="Встречи, к которым можно вернуться" FontSize="27" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="35" />
+          <TextBlock Text="Запишите разговор или откройте аудиофайл. Здесь появятся расшифровка, ваши заметки и итоги встречи." Classes="muted" FontSize="15" TextWrapping="Wrap" LineHeight="25" />
+          <Button Content="Открыть аудиофайл" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="18,10" Click="ImportClick" IsEnabled="{Binding IsReady}" />
+        </StackPanel>
+      </Grid>
+
+      <Grid x:Name="MeetingWorkspace" Grid.Row="1" IsVisible="{Binding HasSession}" RowDefinitions="Auto,Auto,*" AutomationProperties.AutomationId="meeting-workspace">
+        <Grid Margin="32,28,28,18" ColumnDefinitions="*,Auto" ColumnSpacing="20">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding SelectedTitle}" FontSize="25" FontWeight="SemiBold" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <TextBlock Text="{Binding MeetingSubtitle}" Classes="muted" FontSize="12" />
+              <TextBlock Text="{Binding SelectedState}" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
+            </StackPanel>
+          </StackPanel>
+          <WrapPanel Grid.Column="1" Orientation="Horizontal" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Top">
+            <Button Content="Стоп" Classes="primary" IsVisible="{Binding CanStop}" Click="StopClick" AutomationProperties.AutomationId="stop-session" />
+            <Button Content="Экспорт" Classes="quiet" Click="ExportClick" AutomationProperties.AutomationId="export-transcript" />
+            <ToggleButton Content="Детали" IsChecked="{Binding IsDetailsOpen}" Classes="quiet" AutomationProperties.AutomationId="toggle-details" />
+            <Button Content="Ещё" Classes="quiet" AutomationProperties.AutomationId="meeting-more">
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="Профили распознавания…" Click="ProfilesClick" AutomationProperties.AutomationId="open-profiles" />
+                  <MenuItem Header="Предложения задач…" Click="TasksClick" AutomationProperties.AutomationId="open-tasks" />
+                  <Separator />
+                  <MenuItem Header="Расширенные команды…" Click="OperationsClick" AutomationProperties.AutomationId="open-operations" />
+                  <MenuItem Header="Прервать обработку" Click="CancelClick" IsEnabled="{Binding CanStop}" AutomationProperties.AutomationId="cancel-session" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </WrapPanel>
+        </Grid>
+        <StackPanel Grid.Row="1" Margin="32,0,28,12" Spacing="8">
+          <Border IsVisible="{Binding HasSelectedFailure}" Background="{DynamicResource ErrorBackgroundBrush}" Padding="14,10" CornerRadius="7"><TextBlock Text="{Binding SelectedFailure}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" /></Border>
+        </StackPanel>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="20,0,20,20">
+          <Grid>
+            <TabControl x:Name="WorkspaceTabs" SelectedIndex="{Binding SelectedWorkspaceTab}">
+              <TabItem Header="Расшифровка">
+                <Grid RowDefinitions="*,Auto" Margin="0,12,0,0">
+                  <ListBox Classes="transcript" ItemsSource="{Binding Transcript}" SelectedItem="{Binding SelectedLine}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="transcript-list">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:TranscriptLineViewModel">
+                        <StackPanel Spacing="8" MaxWidth="800" HorizontalAlignment="Left">
+                          <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{Binding Time}" FontSize="12" Classes="muted" />
+                            <TextBlock Text="{Binding DisplaySpeaker}" FontSize="12" FontWeight="Medium" Classes="muted" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding Text}" FontSize="16" TextWrapping="Wrap" LineHeight="27" />
+                          <TextBlock Text="{Binding Annotation}" Classes="translation" IsVisible="{Binding HasAnnotation}" FontSize="15" TextWrapping="Wrap" LineHeight="25" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <Border Grid.Row="1" IsVisible="{Binding HasSelectedLine}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,10" Margin="0,12,0,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock Text="{Binding SelectedLineCaption}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Content="Прослушать" Classes="quiet" Click="PlayClick" AutomationProperties.AutomationId="play-segment" />
+                    </Grid>
+                  </Border>
+                </Grid>
+              </TabItem>
+              <TabItem Header="Заметки">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16" Margin="16,24,16,0">
+                  <TextBlock Text="Ваши заметки к этой встрече" Classes="muted" FontSize="13" />
+                  <TextBox Grid.Row="1" Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Записывайте важное по ходу разговора…" IsEnabled="{Binding CanEditNotes}" Padding="18" FontSize="15" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{DynamicResource ContentBrush}" AutomationProperties.AutomationId="meeting-notes" />
+                  <WrapPanel Grid.Row="2" ItemSpacing="16" LineSpacing="10">
+                    <TextBlock Text="{Binding NotesStatus}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Button Content="Загрузить сохранённые" Classes="quiet" Click="ReloadNotesClick" IsEnabled="{Binding CanEditNotes}" AutomationProperties.AutomationId="reload-notes" />
+                      <Button Content="Сохранить" Classes="primary" Click="SaveNotesClick" IsEnabled="{Binding CanEditNotes}" AutomationProperties.AutomationId="save-notes" />
+                    </StackPanel>
+                  </WrapPanel>
+                </Grid>
+              </TabItem>
+              <TabItem Header="Итоги">
+                <Grid RowDefinitions="*,Auto" RowSpacing="16" Margin="16,24,16,0">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="16" MaxWidth="800" HorizontalAlignment="Left" Margin="0,0,12,0">
+                      <TextBlock Text="Пока без итогов" IsVisible="{Binding !HasAnalysis}" FontSize="21" FontWeight="SemiBold" />
+                      <TextBlock Text="Подготовьте краткое содержание, решения и вопросы по расшифровке этой встречи. Перед отправкой текста провайдеру потребуется подтверждение." IsVisible="{Binding !HasAnalysis}" TextWrapping="Wrap" Classes="muted" FontSize="15" LineHeight="25" />
+                      <TextBlock Text="{Binding AnalysisSummary}" IsVisible="{Binding HasAnalysis}" TextWrapping="Wrap" FontSize="15" LineHeight="27" />
+                      <TextBlock Text="{Binding AnalysisState}" TextWrapping="Wrap" Classes="muted" />
+                    </StackPanel>
+                  </ScrollViewer>
+                  <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+                    <Button Content="Подготовить итоги" Classes="primary" Click="AnalysisClick" AutomationProperties.AutomationId="open-analysis" />
+                    <Button Content="Предложения задач" Classes="quiet" Click="TasksClick" />
+                  </StackPanel>
+                </Grid>
+              </TabItem>
+            </TabControl>
+          </Grid>
+          <Border Grid.Column="1" Width="300" IsVisible="{Binding IsDetailsOpen}" Background="{DynamicResource CanvasBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Margin="16,0,0,0">
+            <Grid RowDefinitions="Auto,*">
+              <TextBlock Text="Детали встречи" FontWeight="SemiBold" FontSize="14" Margin="18,18,18,12" />
+              <ScrollViewer x:Name="InspectorScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" Margin="18,0,12,18">
+                <StackPanel Spacing="24" HorizontalAlignment="Stretch" Margin="0,0,12,0">
+                  <TextBlock Text="{Binding Inspector}" TextWrapping="Wrap" FontSize="13" LineHeight="21" />
+                  <ItemsControl x:Name="ModulePanels" ItemsSource="{Binding Panels}" HorizontalAlignment="Stretch" MaxWidth="{Binding #InspectorScroll.Viewport.Width}" />
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

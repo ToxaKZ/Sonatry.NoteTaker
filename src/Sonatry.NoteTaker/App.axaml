@@ -1,0 +1,62 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Sonatry.NoteTaker.App" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="CanvasBrush">#F8F9FB</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBrush">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ContentBrush">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="BorderBrush">#E4E7EC</SolidColorBrush>
+          <SolidColorBrush x:Key="HoverBrush">#F0F2F5</SolidColorBrush>
+          <SolidColorBrush x:Key="SelectedBrush">#EAF2F0</SolidColorBrush>
+          <SolidColorBrush x:Key="TextBrush">#242831</SolidColorBrush>
+          <SolidColorBrush x:Key="SecondaryTextBrush">#626B78</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#626B78</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#377F72</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentForegroundBrush">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ErrorBrush">#AF3E39</SolidColorBrush>
+          <SolidColorBrush x:Key="ErrorBackgroundBrush">#FFF0EE</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="CanvasBrush">#16181D</SolidColorBrush>
+          <SolidColorBrush x:Key="SurfaceBrush">#1E2128</SolidColorBrush>
+          <SolidColorBrush x:Key="ContentBrush">#1B1E24</SolidColorBrush>
+          <SolidColorBrush x:Key="BorderBrush">#343942</SolidColorBrush>
+          <SolidColorBrush x:Key="HoverBrush">#292E36</SolidColorBrush>
+          <SolidColorBrush x:Key="SelectedBrush">#293F3B</SolidColorBrush>
+          <SolidColorBrush x:Key="TextBrush">#E6E8EC</SolidColorBrush>
+          <SolidColorBrush x:Key="SecondaryTextBrush">#A0A8B4</SolidColorBrush>
+          <SolidColorBrush x:Key="MutedBrush">#A0A8B4</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentBrush">#78A79B</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentForegroundBrush">#14231F</SolidColorBrush>
+          <SolidColorBrush x:Key="ErrorBrush">#E9A19A</SolidColorBrush>
+          <SolidColorBrush x:Key="ErrorBackgroundBrush">#3B2628</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <Fluent2Theme>
+      <Fluent2Theme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#377F72" />
+        <ColorPaletteResources x:Key="Dark" Accent="#78A79B" />
+      </Fluent2Theme.Palettes>
+    </Fluent2Theme>
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" /></Style>
+    <Style Selector="TextBlock.setting-label"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.validation-error"><Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" /></Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.translation"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+  </Application.Styles>
+</Application>

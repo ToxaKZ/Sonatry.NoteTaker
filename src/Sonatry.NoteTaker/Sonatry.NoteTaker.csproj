@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <UseAppHost>true</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <ProjectReference Include="../../../Sonatry.Net/src/Sonatry.Net.Host/Sonatry.Net.Host.csproj" />
+    <ProjectReference Include="../../../Sonatry.Plugins/src/Sonatry.Composition/Sonatry.Composition.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SonatryCoreNativePath)' != ''">
+    <Content Include="$(SonatryCoreNativePath)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SonatryDataNativePath)' != ''">
+    <Content Include="$(SonatryDataNativePath)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ValidateNoteTakerNativeInputs" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(SonatryCoreNativePath)' != '' And !Exists('$(SonatryCoreNativePath)')" Text="SonatryCoreNativePath must point to the native Core library for the target RID." />
+    <Error Condition="'$(SonatryDataNativePath)' != '' And !Exists('$(SonatryDataNativePath)')" Text="SonatryDataNativePath must point to the native Data library for the target RID." />
+  </Target>
+</Project>

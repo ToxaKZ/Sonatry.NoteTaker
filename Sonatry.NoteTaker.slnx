@@ -1,0 +1,4 @@
+<Solution>
+  <Folder Name="/src/"><Project Path="src/Sonatry.NoteTaker/Sonatry.NoteTaker.csproj" /></Folder>
+  <Folder Name="/tests/"><Project Path="tests/Sonatry.NoteTaker.Tests/Sonatry.NoteTaker.Tests.csproj" /></Folder>
+</Solution>

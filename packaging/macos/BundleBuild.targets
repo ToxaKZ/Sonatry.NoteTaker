@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- RID-specific restore must not rewrite the source checkouts' lock files. -->
+    <NuGetLockFilePath>$(MSBuildProjectExtensionsPath)bundle.packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>
