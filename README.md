@@ -15,6 +15,10 @@ Import a WAV, search a transcript and play a line in context. Keep notes with th
 
 Version `0.2.0-alpha.1` uses .NET 10 and Avalonia 12.2. The tested platform is macOS ARM64. NoteTaker embeds [Sonatry.Net.Host](https://github.com/ToxaKZ/Sonatry.Net#optional-application-host) with the same [plugin composition](https://github.com/ToxaKZ/Sonatry.Plugins) as the standalone server.
 
+[Sonatry.Core](https://github.com/ToxaKZ/Sonatry.Core) transcribes the audio.
+[Sonatry.Data](https://github.com/ToxaKZ/Sonatry.Data) stores the transcript, notes and audio
+for search and playback. Both libraries run locally in the desktop process.
+
 ## Use the application
 
 - **Импорт** opens a WAV recording using the selected profile. The transcript
@@ -108,9 +112,8 @@ dotnet run --project src/Sonatry.NoteTaker -- \
   --capture-helper '/native/Sonatry Capture.app/Contents/MacOS/Sonatry.Capture.MacOS'
 ```
 
-Use a new configuration for vNext. Existing legacy databases are not migrated
-automatically. `--model` and `--capture-helper` initialize a new configuration;
-they do not overwrite an existing profile. Change existing settings in the UI.
+Start with a separate configuration and archive for NoteTaker.
+`--model` and `--capture-helper` only initialize a new configuration. Change existing settings in the UI.
 Without `--config`, the application stores its configuration beneath
 `LocalApplicationData/Sonatry/NoteTaker`. Recordings, credentials and configuration
 belong outside the source checkout. The archive has one owner; do not open the
